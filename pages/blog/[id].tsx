@@ -56,7 +56,6 @@ export function Blog({ blog, children = [], coverSeed }: Props) {
               height={542}
             />
           )}
-          <div className="image_placeholder" />
         </div>
       </section>
       <BlogSeries blog={data} entries={children} bannerRef={bannerRef} />

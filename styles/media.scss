@@ -1,8 +1,9 @@
 @media (max-width: 800px) {
     .banner {
         flex-direction: column;
-        .banner-image {
-            width: 100vw;
+        & > div {
+            flex: none;
+            width: 100%;
         }
     }
     .main-content {

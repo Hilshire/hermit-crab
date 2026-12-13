@@ -20,7 +20,11 @@ export function prepareConnection() {
       const appDataSource = new DataSource(options);
 
       return appDataSource.initialize();
-    })();
+    })().catch((error) => {
+      // Let the next request retry after a transient connection failure.
+      appDataSource = null;
+      throw error;
+    });
   }
 
   return appDataSource;

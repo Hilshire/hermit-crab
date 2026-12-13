@@ -32,6 +32,7 @@ DATABASE_PORT
 DATABASE_USERNAME
 DATABASE_PASSWORD
 DATABASE_NAME
+DATABASE_CA_BASE64 # 可选，仅用于 MySQL TLS
 # gitalk(comment) 相关, see gitalk document
 NEXT_PUBLIC_GITHUB_CLIENT_ID
 NEXT_PUBLIC_GITHUB_CLIENT_SECRET
@@ -39,7 +40,9 @@ NEXT_PUBLIC_GITHUB_REPO
 NEXT_PUBLIC_GITHUB_OWNER
 ```
 
-开发环境未配置 `SECRET_KEY` 和 `CLAIM` 时，可使用默认管理员密码 `dev-password` 登录；这两个默认值仅在 `NODE_ENV=development` 生效，生产和测试环境仍要求显式配置。开发与生产环境默认使用 SQLite，数据库文件为 `db/hermit-crab.sqlite`；SQLite 适用于单实例且磁盘持久化的部署。设置 `DATABASE_TYPE=mysql` 后，生产环境要求所有 MySQL 的 `DATABASE_*` 变量均已配置；开发环境则保留本地 MySQL 默认连接参数。
+开发环境未配置 `SECRET_KEY` 和 `CLAIM` 时，可使用默认管理员密码 `dev-password` 登录；这两个默认值仅在 `NODE_ENV=development` 生效，生产和测试环境仍要求显式配置。开发与生产环境默认使用 SQLite，数据库文件为 `db/hermit-crab.sqlite`；SQLite 适用于单实例且磁盘持久化的部署。设置 `DATABASE_TYPE=mysql` 后，生产环境要求MySQL 的主机、端口、用户名、密码和库名均已配置；开发环境则保留本地 MySQL 默认连接参数。
+
+要启用 MySQL TLS，将 PEM 格式的 CA 证书用 `openssl base64 -A -in ca.pem` 编码，填入 `DATABASE_CA_BASE64`。应用和迁移命令都会校验证书。旧环境请省略此变量，留空或配置无效会报错。
 
 Vercel Preview/Production 不支持默认 SQLite：Vercel Function 的文件系统不是持久化数据库磁盘。Vercel 项目必须在对应环境配置 `DATABASE_TYPE=mysql` 以及 `DATABASE_HOST`、`DATABASE_PORT`、`DATABASE_USERNAME`、`DATABASE_PASSWORD`、`DATABASE_NAME`。
 

@@ -1,5 +1,6 @@
 import { mkdir } from 'fs/promises';
 import { dirname, isAbsolute, resolve } from 'path';
+import { createSecureContext } from 'tls';
 import { DataSourceOptions, DataSource } from 'typeorm';
 import {
   Blog, Tag, Comment,
@@ -23,6 +24,20 @@ export function prepareConnection() {
   }
 
   return appDataSource;
+}
+
+function getMysqlSsl() {
+  const encoded = process.env.DATABASE_CA_BASE64;
+  if (encoded === undefined) return undefined;
+
+  const ca = Buffer.from(encoded.trim(), 'base64').toString('utf8');
+  try {
+    if (!ca.trim().startsWith('-----BEGIN CERTIFICATE-----')) throw new Error();
+    createSecureContext({ ca });
+  } catch {
+    throw new Error('DATABASE_CA_BASE64 must contain a Base64-encoded PEM certificate');
+  }
+  return { ca, rejectUnauthorized: true };
 }
 
 export function getDataSourceOptions(): DataSourceOptions {
@@ -57,6 +72,7 @@ export function getDataSourceOptions(): DataSourceOptions {
     type: 'mysql',
     host,
     port: portNum,
+    ssl: getMysqlSsl(),
     username,
     password,
     database,
